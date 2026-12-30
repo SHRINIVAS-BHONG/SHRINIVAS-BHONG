@@ -96,44 +96,66 @@ function traceloom(theme) {
     });
 }
 
-// StrataSearch: real reciprocal rank fusion of two ranked lists (k = 60).
-function stratasearch(theme) {
-    const T = 8;
-    const dense = ['A', 'B', 'C', 'D', 'E'];
-    const sparse = ['C', 'B', 'F', 'A', 'G'];
-    const score = (d) => [dense, sparse].reduce((s, l) => s + (l.includes(d) ? 1 / (60 + l.indexOf(d) + 1) : 0), 0);
-    const fused = [...new Set([...dense, ...sparse])].sort((a, b) => score(b) - score(a)).slice(0, 5);
-    const y = (i) => 52 + i * 26;
-    const color = (d) => (d === fused[0] ? theme.hot : theme.ramp(0.08 + 0.13 * fused.indexOf(d)));
+// Regulation Rewind: time runs forward and rules a policy quotes change, then it
+// all rewinds. Rule numbers and change dates are real, from the project's data.
+function regulationrewind(theme) {
+    const T = 9;
+    const [X0, X1, FROM, YEARS] = [24, 416, 2018, 9];
+    const rules = [['§ 1024.35(d)', null, 118, 46], ['§ 1026.41(d)', 2020.16, 96, 58], ['§ 1024.41(c)', 2020.5, 124, 40], ['§ 1024.39(a)', 2021.66, 88, 66]];
+    // Playhead: runs forward from 5% to 56% of the loop, rests, rewinds from 72% to 94%.
+    const share = (year) => (year - FROM) / YEARS;
+    const ahead = (year) => 5 + share(year) * 51;
+    const back = (year) => 94 - share(year) * 22;
+    const xAt = (year) => X0 + share(year) * (X1 - X0);
+    const track = 132;
+    const ink = theme.name === 'dark' ? theme.bg : '#ffffff';
+    const calm = theme.ramp(0.1);
     const css = [
-        kf('draw', [[0, 'stroke-dashoffset:100'], [14, 'stroke-dashoffset:100'], [38, 'stroke-dashoffset:0'], [100, 'stroke-dashoffset:0']]),
-        `.draw{stroke-dasharray:100;animation:draw ${T}s ease-in-out infinite}`,
+        kf('head', [[0, `transform:translateX(${X0 - X1}px)`], [5, `transform:translateX(${X0 - X1}px)`], [56, 'transform:none'], [72, 'transform:none'], [94, `transform:translateX(${X0 - X1}px)`], [100, `transform:translateX(${X0 - X1}px)`]]),
+        `.head{animation:head ${T}s linear infinite}`,
+        kf('fill', [[0, 'transform:scaleX(0)'], [5, 'transform:scaleX(0)'], [56, 'transform:scaleX(1)'], [72, 'transform:scaleX(1)'], [94, 'transform:scaleX(0)'], [100, 'transform:scaleX(0)']]),
+        `.fill{transform-origin:${X0}px 0;animation:fill ${T}s linear infinite}`,
+        `@keyframes ring{from{transform:scale(1);opacity:.8}to{transform:scale(2.3);opacity:0}}.ring{transform-origin:${X1}px ${track}px;animation:ring 1.2s ease-out infinite}`,
+        kf('rew', [[0, 'opacity:0'], [71, 'opacity:0'], [72, 'opacity:1'], [94, 'opacity:1'], [95, 'opacity:0'], [100, 'opacity:0']]),
+        `.rew{animation:rew ${T}s linear infinite}`,
+        '@keyframes blink{from{opacity:1}to{opacity:.35}}.blink{animation:blink .3s linear infinite alternate}',
     ];
-    css.push('@keyframes run{to{stroke-dashoffset:-20}}.run{animation:run .8s linear infinite}');
-    css.push(kf('late', [[0, 'opacity:0'], [38, 'opacity:0'], [44, 'opacity:1'], [96, 'opacity:1'], [100, 'opacity:0']]), `.late{animation:late ${T}s linear infinite}`);
-    const pop = (cls, at) => css.push(kf(cls, [[0, 'opacity:0'], [at, 'opacity:0'], [at + 4, 'opacity:1'], [96, 'opacity:1'], [100, 'opacity:0']]), `.${cls}{animation:${cls} ${T}s linear infinite}`);
     const body = [];
-    const pill = (cx, i, d, cls, solid) => {
-        const kept = fused.includes(d);
-        const c = kept ? color(d) : theme.line;
-        const ink = theme.name === 'dark' ? theme.bg : '#ffffff';
-        return `<g class="${cls}"><rect x="${cx - 41}" y="${y(i) - 10}" width="82" height="20" rx="4" fill="${solid ? c : theme.panel}" stroke="${c}" stroke-width="1.5"/>${text(d, cx - 28, y(i) + 4.4, 12.5, solid ? ink : kept ? theme.fg : theme.muted, { anchor: 'middle' })}<path d="M${cx - 14} ${y(i)}h${[44, 36, 40, 28, 34][i]}" stroke="${solid ? ink : c}" stroke-width="3" stroke-linecap="round" opacity=".55"/></g>`;
-    };
-    for (const [s, cx] of [['vector', 65], ['fused', 220], ['keyword', 375]]) body.push(text(s, cx, 32, 12.5, theme.muted, { anchor: 'middle' }));
-    [...fused].reverse().forEach((d) => {
-        const to = y(fused.indexOf(d));
-        const line = (x1, i, x2) => `<path class="draw" pathLength="100" d="${curve([x1, y(i)], [x2, to])}" fill="none" stroke="${color(d)}" stroke-width="${d === fused[0] ? 3.5 : 2}"/><g class="late motion"><path class="run" d="${curve([x1, y(i)], [x2, to])}" fill="none" stroke="${color(d)}" stroke-width="${d === fused[0] ? 8 : 5.5}" stroke-linecap="round" stroke-dasharray="0.01 19.99"/></g>`;
-        if (dense.includes(d)) body.push(line(106, dense.indexOf(d), 179));
-        if (sparse.includes(d)) body.push(line(334, sparse.indexOf(d), 261));
+    rules.forEach(([cite, changed, before, after], i) => {
+        const y = 30 + i * 25;
+        const bar = (x, w, color, h = 4) => `<path d="M${x} ${y}h${w}" stroke="${color}" stroke-width="${h}" stroke-linecap="round"/>`;
+        const pill = (label, fill, stroke, color) => `<rect x="334" y="${y - 10}" width="82" height="20" rx="4" fill="${fill}" stroke="${stroke}" stroke-width="${stroke === calm ? 1.5 : 2}"/>${text(label, 375, y + 4, 11.5, color, { anchor: 'middle' })}`;
+        body.push(text(cite, X0, y + 4.4, 12.5, theme.fg), bar(132, before, theme.line), bar(132 + before + 10, after, theme.line), pill('up to date', theme.panel, calm, theme.fg));
+        if (!changed) return;
+        const [f, b] = [ahead(changed), back(changed)];
+        css.push(kf(`c${i}`, [[0, 'opacity:0'], [f, 'opacity:0'], [f + 0.6, 'opacity:1'], [b, 'opacity:1'], [b + 0.6, 'opacity:0'], [100, 'opacity:0']]), `.c${i}{animation:c${i} ${T}s linear infinite}`);
+        css.push(kf(`p${i}`, [[0, 'transform:scale(1)'], [f, 'transform:scale(1)'], [f + 1.2, 'transform:scale(1.14)'], [f + 4, 'transform:scale(1)'], [100, 'transform:scale(1)']]), `.p${i}{transform-origin:375px ${y}px;animation:p${i} ${T}s ease-out infinite}`);
+        body.push(`<g class="c${i}">${bar(132 + before + 10, after, theme.hot, 5)}<g class="p${i}">${pill('changed', theme.hot, theme.hot, ink)}</g></g>`);
     });
-    for (let i = 0; i < 5; i++) {
-        pop(`l${i}`, 1 + i * 2);
-        pop(`m${i}`, 36 + i * 3);
-        body.push(pill(65, i, dense[i], `l${i}`), pill(375, i, sparse[i], `l${i}`), pill(220, i, fused[i], `m${i}`, true));
+    // Timeline, with a mark on each day a rule changed.
+    body.push(`<defs><linearGradient id="time" gradientUnits="userSpaceOnUse" x1="${X0}" x2="${X1}" y1="0" y2="0"><stop stop-color="${theme.ramp(0.05)}"/><stop offset="1" stop-color="${theme.ramp(0.75)}"/></linearGradient></defs>`);
+    body.push(`<rect x="${X0}" y="${track - 2}" width="${X1 - X0}" height="4" rx="2" fill="${theme.line}"/><rect class="fill" x="${X0}" y="${track - 2}" width="${X1 - X0}" height="4" rx="2" fill="url(#time)"/>`);
+    rules.forEach(([, changed], i) => {
+        if (!changed) return;
+        const mark = (color) => `<path d="M${r1(xAt(changed))} ${track - 7}v14" stroke="${color}" stroke-width="3" stroke-linecap="round"/>`;
+        body.push(mark(theme.line), `<g class="c${i}">${mark(theme.hot)}</g>`);
+    });
+    body.push(`<g class="head"><g class="motion"><circle class="ring" cx="${X1}" cy="${track}" r="8" fill="none" stroke="${theme.fg}" stroke-width="1.5"/></g><circle cx="${X1}" cy="${track}" r="7" fill="${theme.fg}" stroke="${theme.panel}" stroke-width="2.5"/></g>`);
+    // The year stays put and counts, so it is readable while the playhead moves.
+    for (let n = 0; n < YEARS; n++) {
+        const [year, last] = [FROM + n, n === YEARS - 1];
+        const on = [];
+        if (n) on.push([0, 'opacity:0'], [ahead(year) - 0.1, 'opacity:0'], [ahead(year), 'opacity:1']);
+        else on.push([0, 'opacity:1']);
+        if (last) on.push([back(year), 'opacity:1'], [back(year) + 0.1, 'opacity:0'], [100, 'opacity:0']);
+        else on.push([ahead(year + 1) - 0.1, 'opacity:1'], [ahead(year + 1), 'opacity:0'], [back(year + 1), 'opacity:0'], [back(year + 1) + 0.1, 'opacity:1'], ...(n ? [[back(year), 'opacity:1'], [back(year) + 0.1, 'opacity:0'], [100, 'opacity:0']] : [[100, 'opacity:1']]));
+        css.push(kf(`y${n}`, on), `.y${n}{animation:y${n} ${T}s linear infinite}`);
+        body.push(`<g class="y${n}"${last ? '' : ' opacity="0"'}>${text(String(year), X0, 161, 14, theme.fg)}</g>`);
     }
+    body.push(`<g class="motion"><g class="rew" opacity="0"><path class="blink" d="M78 150.5v11l-8 -5.5ZM87 150.5v11l-8 -5.5Z" fill="${theme.hot}"/></g></g>`);
     return card(theme, {
-        name: 'StrataSearch', line: 'Vector and keyword search fused into one ranking.', css, body,
-        title: 'StrataSearch', desc: 'Two ranked result lists, vector and keyword, merge into one list by reciprocal rank fusion. A document that was third in vector search finishes first.',
+        name: 'Regulation Rewind', line: 'Finds company policies that quote outdated rules.', css, body,
+        title: 'Regulation Rewind', desc: 'Four regulations quoted in a company policy. As a timeline runs from 2018 to 2026, three of them turn from up to date to changed. Then time rewinds.',
     });
 }
 
@@ -172,7 +194,7 @@ function quantara(theme) {
 const out = path.join(__dirname, '..', 'assets');
 fs.mkdirSync(out, { recursive: true });
 for (const theme of Object.values(THEMES)) {
-    for (const make of [archsync, traceloom, stratasearch, quantara]) {
+    for (const make of [archsync, traceloom, regulationrewind, quantara]) {
         const file = path.join(out, `${make.name}-${theme.name}.svg`);
         fs.writeFileSync(file, make(theme));
         console.log(path.basename(file), fs.statSync(file).size);

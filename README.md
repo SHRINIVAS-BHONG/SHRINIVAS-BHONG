@@ -7,7 +7,7 @@ I build AI systems end to end: the retrieval and agents, the APIs behind them, a
 <p align="center">
 <a href="https://github.com/SHRINIVAS-BHONG/ArchSync"><picture><source media="(prefers-color-scheme: light)" srcset="assets/archsync-light.svg"><img src="assets/archsync-dark.svg" width="49%" alt="ArchSync: sketch a system architecture together, then stress it with live simulated traffic."></picture></a>
 <a href="https://github.com/SHRINIVAS-BHONG/TraceLoom"><picture><source media="(prefers-color-scheme: light)" srcset="assets/traceloom-light.svg"><img src="assets/traceloom-dark.svg" width="49%" alt="TraceLoom: finds the slow span inside a distributed request."></picture></a>
-<a href="https://github.com/SHRINIVAS-BHONG/StrataSearch"><picture><source media="(prefers-color-scheme: light)" srcset="assets/stratasearch-light.svg"><img src="assets/stratasearch-dark.svg" width="49%" alt="StrataSearch: vector and keyword search fused into one ranking."></picture></a>
+<a href="https://github.com/SHRINIVAS-BHONG/Regulation_Rewind"><picture><source media="(prefers-color-scheme: light)" srcset="assets/regulationrewind-light.svg"><img src="assets/regulationrewind-dark.svg" width="49%" alt="Regulation Rewind: finds company policies that quote outdated rules, and shows what a rule said on a past date."></picture></a>
 <a href="https://github.com/SHRINIVAS-BHONG/Quantara"><picture><source media="(prefers-color-scheme: light)" srcset="assets/quantara-light.svg"><img src="assets/quantara-dark.svg" width="49%" alt="Quantara: agents that analyse prediction markets together."></picture></a>
 </p>
 
