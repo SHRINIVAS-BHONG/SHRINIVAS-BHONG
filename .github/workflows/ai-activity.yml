@@ -2,8 +2,9 @@ name: Generate contribution terrain
 
 on:
   schedule:
-    # Daily at 00:00 UTC. GitHub may start scheduled runs late; that is normal.
-    - cron: "0 0 * * *"
+    # Hourly, so the count stays close to the profile page. Off the hour because
+    # GitHub delays or drops scheduled runs most often at busy times.
+    - cron: "17 * * * *"
   push:
     branches: [main]
     paths:

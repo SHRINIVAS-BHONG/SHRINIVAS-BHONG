@@ -13,18 +13,13 @@ I build AI systems end to end: the retrieval and agents, the APIs behind them, a
 
 ### My year on GitHub as a loss landscape
 
-Busier weeks are deeper valleys. The ball runs gradient descent with momentum and settles at my busiest stretch. Redrawn every day from live GitHub data.
+Busier weeks are deeper valleys. The ball runs gradient descent with momentum and settles at my busiest stretch. Redrawn through the day from live GitHub data.
 
 <picture><source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/SHRINIVAS-BHONG/SHRINIVAS-BHONG/output/terrain-light.svg"><img src="https://raw.githubusercontent.com/SHRINIVAS-BHONG/SHRINIVAS-BHONG/output/terrain-dark.svg" width="100%" alt="My GitHub contributions over the last year, drawn as a 3D loss landscape with a ball rolling to the minimum."></picture>
 
 ### What I work with
 
-| | |
-|---|---|
-| **AI** | PyTorch, scikit-learn, LangGraph, RAG, pgvector, NumPy, Pandas |
-| **Backend** | FastAPI, Node.js, PostgreSQL, MongoDB, Redis, Celery, Docker |
-| **Frontend** | React, TypeScript, Tailwind CSS |
-| **Languages** | Python, JavaScript, Java, C |
+<picture><source media="(max-width: 600px) and (prefers-color-scheme: light)" srcset="assets/stack-mobile-light.svg"><source media="(max-width: 600px)" srcset="assets/stack-mobile-dark.svg"><source media="(prefers-color-scheme: light)" srcset="assets/stack-light.svg"><img src="assets/stack-dark.svg" width="100%" alt="AI: PyTorch, LangGraph, RAG, pgvector, scikit-learn, NumPy, Pandas. Backend: FastAPI, Node.js, Redis, Celery, PostgreSQL, MongoDB, Docker. Frontend: React, TypeScript, Tailwind CSS. Languages: Python, JavaScript, Java, C."></picture>
 
 ### Get in touch
 
