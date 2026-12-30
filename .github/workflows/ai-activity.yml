@@ -1,53 +1,52 @@
-name: Generate AI Activity Visualization
+name: Generate contribution terrain
 
 on:
   schedule:
-    # Runs at 00:00 UTC every day.
-    # Note: GitHub scheduled workflows can sometimes execute with a delay. This is normal.
+    # Daily at 00:00 UTC. GitHub may start scheduled runs late; that is normal.
     - cron: "0 0 * * *"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/**"
+      - ".github/workflows/ai-activity.yml"
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: terrain
+  cancel-in-progress: true
+
 jobs:
   build-and-publish:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Repository
+      - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: "20"
 
-      - name: Generate AI Visualization
+      - name: Generate terrain
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GITHUB_USERNAME: ${{ github.repository_owner }}
-        run: node scripts/generate-ai-activity.js
+        run: node scripts/generate-terrain.js
 
-      - name: Verify SVG Generation
-        run: |
-          if [ ! -f dist/neural-activity.svg ]; then
-            echo "Error: SVG file was not generated."
-            exit 1
-          fi
+      - name: Check output
+        run: test -s dist/terrain-dark.svg && test -s dist/terrain-light.svg
 
-      - name: Publish to Output Branch
+      - name: Publish to output branch
         run: |
-          # Configure Git
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          
-          # Initialize a fresh Git repository in the dist folder
           cd dist
           git init
           git checkout -b output
-          git add neural-activity.svg
-          git commit -m "Update AI visualization automatically"
-          
-          # Force push to the output branch. 
-          # This keeps the branch strictly to 1 commit, preventing infinite repository growth.
+          git add terrain-dark.svg terrain-light.svg
+          git commit -m "Update contribution terrain"
+          # Force push keeps this branch at one commit, so the repo never grows.
           git push --force https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git output
